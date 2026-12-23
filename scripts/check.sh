@@ -33,7 +33,7 @@ grep -q '^BLISS_BUILD_TARGET="bliss_x86_64_tablet-userdebug"$' config/upstream.e
 grep -q 'runs-on: ubuntu-24.04' .github/workflows/build-iso.yml
 grep -q 'scripts/package-prebuilt.sh' .github/workflows/build-iso.yml
 grep -q 'upload-artifact@v4' .github/workflows/build-iso.yml
-grep -q 'EXPECTED_SHA256=' scripts/package-prebuilt.sh
+grep -q '^EXPECTED_SIDECAR_SHA256=' scripts/package-prebuilt.sh
 
 echo "CarsonOS-Android checks passed."
 echo "The hosted workflow verifies and packages the official Bliss OS 20.2 base ISO."
