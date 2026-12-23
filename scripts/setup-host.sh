@@ -39,9 +39,9 @@ fi
 rustup toolchain install stable
 rustup default stable
 rustup target add x86_64-linux-android i686-linux-android
-cargo install cargo-ndk
-cargo install --version 0.69.1 bindgen-cli
-cargo install cbindgen
+command -v cargo-ndk >/dev/null 2>&1 || cargo install cargo-ndk
+command -v bindgen >/dev/null 2>&1 || cargo install --version 0.69.1 bindgen-cli
+command -v cbindgen >/dev/null 2>&1 || cargo install cbindgen
 
 echo "Host dependencies installed."
 java -version
