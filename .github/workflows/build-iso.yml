@@ -1,4 +1,4 @@
-name: Build CarsonOS-Android ISO
+name: Package CarsonOS-Android ISO
 
 on:
   workflow_dispatch:
@@ -14,12 +14,11 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  build-iso:
-    name: Sync Bliss source and build ISO
-    # Register a self-hosted runner with these labels only after it has
-    # at least 64 GiB RAM and 400 GiB free SSD space.
-    runs-on: [self-hosted, linux, x64, carsonos-android-build]
-    timeout-minutes: 360
+  package-iso:
+    name: Verify and package Bliss OS 20.2 base ISO
+    # Public repositories can use standard GitHub-hosted runners.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
     steps:
       - name: Check out CarsonOS-Android
         uses: actions/checkout@v4
@@ -27,19 +26,13 @@ jobs:
       - name: Validate project configuration
         run: bash scripts/check.sh
 
-      - name: Install Android build host dependencies
-        run: bash scripts/setup-host.sh
+      - name: Download, verify, and package upstream base
+        run: bash scripts/package-prebuilt.sh
 
-      - name: Sync sources and build the ISO
-        env:
-          BUILD_ROOT: ${{ runner.workspace }}/.carsonos-android-build
-          BUILD_JOBS: 8
-        run: bash scripts/build.sh
-
-      - name: Upload ISO artifact
+      - name: Upload verified base ISO
         uses: actions/upload-artifact@v4
         with:
-          name: CarsonOS-Android-ISO-${{ github.run_number }}
+          name: CarsonOS-Android-BlissOS20.2-base-${{ github.run_number }}
           path: |
             dist/*.iso
             dist/*.sha256
