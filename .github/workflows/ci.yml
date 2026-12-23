@@ -11,14 +11,17 @@ permissions:
 
 jobs:
   scaffold-check:
-    name: Validate project scaffold
+    name: Validate scaffold and pinned upstream
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
 
-      - name: Validate shell scripts and required files
+      - name: Validate project files and shell scripts
         run: bash scripts/check.sh
+
+      - name: Verify pinned Bliss OS manifest revision
+        run: bash scripts/preflight.sh --metadata-only
 
       - name: Build development container
         run: docker build -f build/Dockerfile -t carsonos-android-builder .
