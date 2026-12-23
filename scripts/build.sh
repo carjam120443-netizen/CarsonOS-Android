@@ -16,6 +16,8 @@ if ! [[ "$JOBS" =~ ^[1-9][0-9]*$ ]]; then
   exit 2
 fi
 
+export PATH="$HOME/bin:$HOME/.cargo/bin:$PATH"
+
 for tool in git repo java rustc cargo; do
   command -v "$tool" >/dev/null 2>&1 || {
     printf 'Missing build tool: %s. Run scripts/setup-host.sh first.\n' "$tool" >&2
@@ -23,7 +25,6 @@ for tool in git repo java rustc cargo; do
   }
 done
 
-export PATH="$HOME/bin:$HOME/.cargo/bin:$PATH"
 export BLISS_BUILD_VARIANT="$BLISS_BUILD_VARIANT"
 
 BUILD_ROOT="$BUILD_ROOT" bash "$ROOT_DIR/scripts/preflight.sh" --full
