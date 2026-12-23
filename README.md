@@ -1,18 +1,50 @@
 # CarsonOS-Android
 
-An experimental desktop-oriented Android OS project targeting **x86_64**, based on [Bliss OS](https://blissos.org/).
+An experimental desktop-oriented Android OS project targeting **x86_64**, using [Bliss OS](https://blissos.org/) as its upstream base.
 
-## Project goals
+## Current status
 
-- Build a bootable Android-on-PC ISO for x86_64 systems.
-- Use a reproducible, pinned Bliss OS source manifest.
-- Keep lightweight checks on standard GitHub-hosted runners.
-- Run the resource-intensive Android build on a dedicated self-hosted Linux runner.
-- Publish verified ISO files as workflow artifacts and GitHub Releases.
+The project now has a **free GitHub-hosted packaging workflow**. It downloads the official Bliss OS 20.2 x86_64 ISO, verifies its SHA-256 checksum, and publishes a clearly identified base-image artifact.
 
-## Current build configuration
+**Important:** The current artifact is an unmodified Bliss OS ISO. It is not yet a custom CarsonOS build, and changing the filename does not change the operating system. CarsonOS-specific boot branding, configuration, and other customizations are the next development stage.
 
-The project currently targets the Bliss OS Android 17 source line:
+The upstream Bliss OS 20.2 image is a DesktopAlpha vanilla build. Treat it as experimental.
+
+## Current base image
+
+- Upstream: [Bliss OS](https://blissos.org/)
+- Release: Bliss OS 20.2 x86_64 tablet vanilla DesktopAlpha
+- Build identifier: `2026120418`
+- Official project folder: [Bliss OS 20.2 releases](https://sourceforge.net/projects/blissos-dev/files/Official/BlissOS20/Vanilla/)
+- Expected SHA-256: `b0f42cd2e3c2f01b300357b20da6a9320853e72e1d409f9e3abe7ee63d2f5041`
+
+The workflow verifies the downloaded ISO against this fixed digest before packaging it. If the upstream file changes or verification fails, the workflow stops.
+
+## Run the free packaging workflow
+
+1. Open **Actions → Package CarsonOS-Android ISO**.
+2. Select **Run workflow**.
+3. Wait for the download and checksum verification to finish.
+4. Open the completed run and download the artifact named `CarsonOS-Android-BlissOS20.2-base-...`.
+
+The workflow uses a standard GitHub-hosted Ubuntu runner. No self-hosted runner or local Android source build is required.
+
+Pushing a version tag such as `v0.1.0` also creates a GitHub Release containing the verified base ISO, checksum, and build metadata.
+
+## Local packaging
+
+On a Linux machine with Bash, curl, and sha256sum:
+
+```bash
+bash scripts/check.sh
+bash scripts/package-prebuilt.sh
+```
+
+The ISO is placed in `dist/` with a checksum and `build-info.txt`.
+
+## Previous full source-build path
+
+The repository retains its pinned Android 17 source-build configuration for future development:
 
 - Manifest: [BlissOS/platform_manifest](https://github.com/BlissOS/platform_manifest)
 - Branch: `xylobium-x86`
@@ -20,71 +52,19 @@ The project currently targets the Bliss OS Android 17 source line:
 - Target: `bliss_x86_64_tablet-userdebug`
 - Variant: `vanilla`
 
-The first successful ISO is a CarsonOS-Android downstream build of the pinned Bliss OS base. It does not yet contain a custom CarsonOS launcher, boot animation, or full visual rebrand; those are separate customization work.
-
-## Build-host requirements
-
-The pinned upstream manifest documents a 64-bit Linux host with approximately **64 GiB RAM and 400 GiB free disk**. A fast SSD and multiple CPU cores are strongly recommended. A 16 GiB laptop/desktop or ordinary GitHub-hosted runner is not suitable for the full build.
-
-Upstream build instructions: [Bliss OS — Obtain source and build](https://blissos.github.io/Documentation/development/obtain-source-and-build/).
-
-## Configure a self-hosted GitHub Actions runner
-
-1. Prepare a dedicated Ubuntu 24.04 or newer x86_64 machine with the resources above.
-2. Add a GitHub Actions self-hosted runner to this repository.
-3. Add the custom runner label **`carsonos-android-build`** (keep the default `self-hosted`, `linux`, and `x64` labels too).
-4. Ensure the runner account can use `sudo` for apt package installation and has a persistent home directory.
-5. Do not run untrusted pull-request workflows on this machine.
-
-The ISO workflow will remain queued until a runner with all required labels is online. It does not silently fall back to a smaller hosted runner.
-
-## Run a build
-
-From GitHub, open **Actions → Build CarsonOS-Android ISO → Run workflow**. The workflow installs host dependencies, syncs the pinned Bliss source, selects the configured lunch target, runs the upstream build, and searches the output tree for a real ISO.
-
-To publish a GitHub Release, push a version tag such as `v0.1.0`. The same self-hosted ISO workflow will build the image and attach the ISO, checksum, and build metadata to that release.
-
-You can also run locally on a suitably provisioned Linux build host:
-
-```bash
-bash scripts/setup-host.sh
-bash scripts/check.sh
-bash scripts/build.sh
-```
-
-Optional environment variables:
-
-- `BUILD_ROOT`: persistent directory for the Android source checkout and build output (default: `$HOME/carsonos-android-build`).
-- `SOURCE_DIR`: source checkout directory (default: `$BUILD_ROOT/source`).
-- `BUILD_JOBS`: parallel build jobs (default: detected CPU thread count). The workflow uses 8 to avoid overcommitting the host.
-
-The ISO is copied to `dist/` with a SHA-256 checksum and build metadata. If upstream fails or no ISO is produced, the workflow fails; it never creates a fake image.
-
-## Development checks
-
-Run the lightweight checks:
-
-```bash
-bash scripts/check.sh
-bash scripts/preflight.sh --metadata-only
-```
-
-These checks do not download or compile the full Android source tree.
+A full Android source build is a separate, resource-intensive path. The upstream baseline is approximately 64 GiB RAM and 400 GiB free disk, so it is not run by this free hosted packaging workflow.
 
 ## Repository layout
 
-- `.github/workflows/ci.yml` — lightweight checks.
-- `.github/workflows/build-iso.yml` — self-hosted full ISO build and release.
-- `build/` — lightweight development-container definition.
-- `config/` — pinned upstream manifest and build settings.
-- `scripts/` — host setup, preflight, validation, and build pipeline.
+- `.github/workflows/ci.yml` — lightweight project checks.
+- `.github/workflows/build-iso.yml` — free hosted ISO download, verification, and packaging.
+- `build/` — development-container definition.
+- `config/` — pinned upstream source-build settings.
+- `scripts/package-prebuilt.sh` — verified prebuilt-image packaging.
+- `scripts/build.sh`, `scripts/setup-host.sh`, `scripts/preflight.sh` — retained full source-build tools.
 
-## Upstream
+## Upstream licensing and attribution
 
-- [Bliss OS](https://blissos.org/)
-- [Bliss OS build instructions](https://blissos.github.io/Documentation/development/obtain-source-and-build/)
-- [Pinned manifest revision](https://github.com/BlissOS/platform_manifest/tree/4bdd15be9233dc48f06541c6b7d0ccd4d66dd383)
+The base image remains Bliss OS and retains its upstream licenses and notices. The upstream 20.2 release notes state that these builds are for personal and community use; review [Bliss OS licensing](https://blissos.org/licensing.html) before redistribution or commercial use. CarsonOS-specific work must preserve applicable upstream notices and comply with the licenses of every component.
 
-## Licensing
-
-No project license has been selected yet. Until one is added, the default copyright rules apply to original files in this repository. Bliss OS and Android components retain their respective upstream licenses.
+No project license has been selected yet. Until one is added, the default copyright rules apply to original files in this repository.
