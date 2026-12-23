@@ -1,0 +1,57 @@
+name: Build CarsonOS-Android ISO
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: carsonos-android-iso-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-iso:
+    name: Sync Bliss source and build ISO
+    # Register a self-hosted runner with these labels only after it has
+    # at least 64 GiB RAM and 400 GiB free SSD space.
+    runs-on: [self-hosted, linux, x64, carsonos-android-build]
+    timeout-minutes: 360
+    steps:
+      - name: Check out CarsonOS-Android
+        uses: actions/checkout@v4
+
+      - name: Validate project configuration
+        run: bash scripts/check.sh
+
+      - name: Install Android build host dependencies
+        run: bash scripts/setup-host.sh
+
+      - name: Sync sources and build the ISO
+        env:
+          BUILD_ROOT: ${{ runner.temp }}/carsonos-android-build
+          BUILD_JOBS: 8
+        run: bash scripts/build.sh
+
+      - name: Upload ISO artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: CarsonOS-Android-ISO-${{ github.run_number }}
+          path: |
+            dist/*.iso
+            dist/*.sha256
+            dist/build-info.txt
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Publish GitHub Release for version tags
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/*.iso dist/*.sha256 dist/build-info.txt \
+            --title "CarsonOS-Android $GITHUB_REF_NAME" \
+            --generate-notes
