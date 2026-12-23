@@ -12,6 +12,7 @@ required_files=(
   "scripts/check.sh"
   "scripts/preflight.sh"
   "scripts/setup-host.sh"
+  "scripts/package-prebuilt.sh"
   ".github/workflows/ci.yml"
   ".github/workflows/build-iso.yml"
 )
@@ -29,8 +30,11 @@ done
 
 grep -q '^BLISS_MANIFEST_REVISION="[0-9a-f]\{40\}"$' config/upstream.env
 grep -q '^BLISS_BUILD_TARGET="bliss_x86_64_tablet-userdebug"$' config/upstream.env
-grep -q 'runs-on: \[self-hosted, linux, x64, carsonos-android-build\]' .github/workflows/build-iso.yml
+grep -q 'runs-on: ubuntu-24.04' .github/workflows/build-iso.yml
+grep -q 'scripts/package-prebuilt.sh' .github/workflows/build-iso.yml
 grep -q 'upload-artifact@v4' .github/workflows/build-iso.yml
+grep -q 'EXPECTED_SHA256=' scripts/package-prebuilt.sh
 
 echo "CarsonOS-Android checks passed."
-echo "The ISO workflow requires a correctly provisioned self-hosted Linux runner."
+echo "The hosted workflow verifies and packages the official Bliss OS 20.2 base ISO."
+echo "The current artifact is not yet a customized CarsonOS operating system."
