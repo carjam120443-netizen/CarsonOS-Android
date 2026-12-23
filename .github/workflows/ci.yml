@@ -1,0 +1,24 @@
+name: CarsonOS-Android CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  scaffold-check:
+    name: Validate project scaffold
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Validate shell scripts and required files
+        run: bash scripts/check.sh
+
+      - name: Build development container
+        run: docker build -f build/Dockerfile -t carsonos-android-builder .
